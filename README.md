@@ -260,7 +260,7 @@ Other users of a machine can often see command-line options, so prefer `OOPS_HEA
 
 ## How big is a heartbeat?
 
-We wrote this client in eight languages. Here are six of them. **One heart is one `oops-monitor`.**
+We wrote this client in eight languages and runtimes. Here are six of them. **One heart is one `oops-monitor`.**
 
 <!-- Linux x86 file sizes from results/part-two in oops-monitor-lab -->
 <picture>
