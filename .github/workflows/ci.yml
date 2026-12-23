@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x64, runner: ubuntu-24.04 }
+          - { name: linux-arm64, runner: ubuntu-24.04-arm }
+          - { name: macos-arm64, runner: macos-15 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.10.0
+      - name: Install musl tools
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq musl-tools
+      - name: Format and lint
+        run: cargo fmt --check && cargo clippy --locked --release -- -D warnings
+      - name: Build
+        run: ./build.sh
+      - name: Behavior checks
+        run: |
+          node tests/conformance.mjs dist/oops-monitor
+          node tests/edge-cases.mjs dist/oops-monitor
+      - name: Certificate checks
+        if: runner.os == 'Linux'
+        run: docker run --rm -v "$PWD:/repo:ro" node:26-bookworm bash /repo/tests/certificates.sh /repo/dist/oops-monitor
+      - name: Name the file
+        run: cp dist/oops-monitor "dist/oops-monitor-${{ matrix.name }}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: oops-monitor-${{ matrix.name }}
+          path: dist/oops-monitor-${{ matrix.name }}
+          if-no-files-found: error
