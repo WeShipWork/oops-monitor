@@ -6,7 +6,24 @@ It is one file of about 1 MB. It needs no runtime, and it uses about 1 to 2 MB o
 
 It works with [Oops](https://oops.weship.work). It can also send to any other address that accepts the `POST` request below.
 
-> **Status:** this is a release candidate for 1.0. There are no released files yet, so build it from source.
+> **Status:** this is a release candidate for 1.0. Commands and options can still change before 1.0.
+
+## Download it
+
+Pick the file for your machine: `oops-monitor-linux-x64`, `oops-monitor-linux-arm64` or `oops-monitor-macos-arm64`. For any other machine, [build it](#build-it).
+
+```sh
+file=oops-monitor-linux-x64
+site=https://github.com/WeShipWork/oops-monitor/releases/download/v1.0.0-rc.1
+curl -fLO "$site/$file" -fLO "$site/SHA256SUMS"
+grep "$file" SHA256SUMS | sha256sum -c -
+sudo install -m 755 "$file" /usr/local/bin/oops-monitor
+oops-monitor --version
+```
+
+On macOS, use `curl` as shown. The file has no Apple Developer signature, so macOS can block it when you download it in a browser.
+
+The [release page](https://github.com/WeShipWork/oops-monitor/releases) has all files, their hashes and the licenses of the code inside them.
 
 ## Use it
 

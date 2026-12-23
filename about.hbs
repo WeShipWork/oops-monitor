@@ -1,0 +1,16 @@
+The oops-monitor files contain the software below. The Linux files also contain
+musl (MIT, https://musl.libc.org) and all files contain the Rust standard
+library (MIT or Apache-2.0, https://github.com/rust-lang/rust).
+
+{{#each licenses}}
+--------------------------------------------------------------------------------
+{{{name}}}
+
+Used by:
+{{#each used_by}}
+- {{{crate.name}}} {{{crate.version}}}
+{{/each}}
+
+{{{text}}}
+
+{{/each}}
